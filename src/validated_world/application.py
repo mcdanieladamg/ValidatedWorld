@@ -606,6 +606,7 @@ class Application:
         if decision["decision"] not in {"allow", "block"} or not isinstance(decision["summary"], str) or not decision["summary"].strip() or not isinstance(decision["concerns"], list):
             raise ValueError("agent review decision fields are invalid")
         allowed = ({item.entity_id for item in session.operations}
+                   | {item["entityId"] for item in session.supplemental}
                    | {item["nodeId"] for item in session.affected_nodes}
                    | {item["nodeId"] for item in session.scope_context}
                    | {item["operation"]["entityId"] for item in session.edge_changes}
@@ -692,8 +693,12 @@ class Application:
         except (OSError, ValueError) as exc:
             return [f"Reviewed state was retained; temporary export cleanup requires host attention: {exc}"]
 
-    def discard(self, reference: dict) -> dict:
-        session = self.session(reference); self.sessions.pop(session.base.graph.project_id, None)
+    def discard(self, reference: dict, *, allow_changed_base=False) -> dict:
+        # A long-lived host can abandon its exact draft even after an external edit.
+        session = self.locate(reference) if allow_changed_base else self.session(reference)
+        if allow_changed_base and session.reference() != reference:
+            raise ValueError("stale draft reference")
+        self.sessions.pop(session.base.graph.project_id, None)
         if isinstance(self.store, ProjectFiles): self.store.close_workspace(session.base.path)
         warnings = self._cleanup_warnings(session.session_id)
         return {"projectId": session.base.graph.project_id, "sessionId": session.session_id, "discardedUtc": session.base.updated_utc, "warnings": warnings}

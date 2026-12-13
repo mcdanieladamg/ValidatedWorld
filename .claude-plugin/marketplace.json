@@ -1,0 +1,13 @@
+{
+  "name": "validated-world-tools",
+  "owner": {
+    "name": "Adam McDaniel"
+  },
+  "plugins": [
+    {
+      "name": "validated-world",
+      "description": "Keep project design and documentation consistent beyond an agent context window.",
+      "source": "./"
+    }
+  ]
+}

@@ -9,7 +9,87 @@ dependencies, or review and save a change.
 English is recommended for stored workflow guidance to help retrieval and review.
 Project text can use other languages; Unicode is preserved without translation.
 
-## Install
+## Local MCP
+
+Choose one installation. The local plugin bundles the skill, engine and
+`mcp.json`. A compatible desktop host starts `python` on PATH (3.11+) and
+keeps that process alive over stdio. No service setup, listening port,
+account, pip install or project conversion is needed. If your interpreter
+is called `python3` or only available by absolute path, configure it manually
+or use the terminal skill. Review your host's tool permissions. Only connect
+trusted hosts. Without `--root`, the process can access local HTML files
+under its OS permissions.
+
+For a standalone installation, extract the skill and configure the following
+server, replacing both absolute paths. Use forward slashes on Windows or
+escape backslashes. For VS Code use this `servers` shape in your user MCP
+configuration. Clients using `mcpServers` take the same inner server entry.
+
+```json
+{
+  "servers": {
+    "validated-world": {
+      "type": "stdio",
+      "command": "python",
+      "args": ["-I", "-S", "-B", "/absolute/validated-world/scripts/validated_world.py", "mcp", "--root", "/absolute/project"]
+    }
+  }
+}
+```
+
+For a source checkout, use the same launcher under `skills/validated-world`.
+An installed Python distribution exposes `validated-world mcp`. For Codex CLI,
+register the same process with
+`codex mcp add validated-world -- python -I -S -B /absolute/validated-world/scripts/validated_world.py mcp --root /absolute/project`.
+Use the companion skill for review guidance. Restart the host, check for
+`vw_inspect`, then try the README prompts. Drafts stay with the author
+connection. Fresh reviewers on other connections can retrieve exact pages
+by key from the same local project. Do not grant reviewers write permission.
+If a host cannot provide independent no-history reviewers, use it for
+retrieval and leave ordinary updates unsaved.
+
+## Example of one scoped proposal
+
+Ask the agent to plan a library workshop. A room booking limits the session
+schedule, so changing the booking should trigger schedule review. Here is
+the complete `edits` argument for `vw_propose` after creating a project
+with the default purpose node.
+
+```json
+[
+  {"action":"add","id":"room","parent":"purpose","kind":"constraint","text":"The room is available from 6 to 8 pm."},
+  {"action":"add","id":"sessions","parent":"purpose","kind":"plan","text":"Run two one-hour sessions starting at 6 and 7 pm."},
+  {"action":"add","entity":"edge","id":"hours","source":"room","target":"sessions","relationship":"constrains","reviewDirection":"sourceToTarget","rationale":"Both sessions must fit inside the booking."}
+]
+```
+
+After review and save, move closing to 7:30 pm. The agent should see the
+schedule in the impact list and patch it to fit before requesting fresh
+review. Check the saved file for two 45-minute sessions.
+
+## GitHub Copilot and Claude Code
+
+After the 1.1 sources are public, choose the commands for your host.
+These repository marketplace entries are prepared from the host documentation.
+Native installation and fresh-review isolation remain unverified on both.
+
+```sh
+copilot plugin marketplace add mcdanieladamg/ValidatedWorld
+copilot plugin install validated-world@validated-world-tools
+```
+
+```sh
+claude plugin marketplace add mcdanieladamg/ValidatedWorld
+claude plugin install validated-world@validated-world-tools
+```
+
+The repository root is the plugin source. Keep its `src` and `skills` together.
+Copilot CLI uses the portable manifest and `${PLUGIN_ROOT}`. Claude Code has
+a dedicated manifest with `${CLAUDE_PLUGIN_ROOT}`. For VS Code with Copilot,
+the explicit server configuration above avoids marketplace dependencies.
+No remote or cloud-agent support is assumed.
+
+## Standalone skill and existing OpenAI listing
 
 Download the standalone skill ZIP or plugin ZIP from the project's
 [GitHub releases](https://github.com/mcdanieladamg/ValidatedWorld/releases).

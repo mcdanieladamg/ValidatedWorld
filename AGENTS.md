@@ -33,6 +33,8 @@ Use the current checkout implementation, never the installed plugin, to read or
 update this repository's blueprint. The installed skill may be tested in
 disposable projects. Do not delegate phase implementation; fresh read-only
 subagents may exercise the product's host-review workflow in those projects.
+A separate fresh no-history user agent may create and edit its own disposable
+project for usability testing. It never edits the repository.
 
 For changes to product meaning, contracts or delivery state:
 
@@ -58,6 +60,11 @@ version control is the reviewed baseline, not proof of truth. Review deltas and
 affected context rather than re-reviewing the whole graph for every task.
 
 ## Completion
+
+Before recommending commit, push or merge, run the fresh-agent usability
+gate in docs/developer_testing.md against the candidate. Require generally
+positive usability feedback and address friction before acceptance. Value
+judgments are separate. Report missing or negative evidence honestly.
 
 Run the checks and informal public/host/browser smoke methods in
 [developer verification](docs/developer_testing.md). Add meaningful regressions

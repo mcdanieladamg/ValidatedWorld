@@ -35,6 +35,8 @@ def _json(value: Any) -> str:
 
 def _print_help(out) -> None:
     out.write("ValidatedWorld - local semantic graph change control\n")
+    out.write("Local MCP server: mcp [--root DIRECTORY] (stdio)\n")
+    out.write("Read one MCP review page: evidence <project-html> <reviewerKey>\n")
     out.write(f"Version {__version__}\n")
     out.write("English is recommended for stored workflow guidance. Other languages are permitted; Unicode project text is preserved.\n\n")
     out.write("Commands:\n  project   Initialize, inspect, compare, verify, back up, or export a project\n  artifact  Check opt-in external artifact anchors\n  read      Run bounded graph queries\n  change    Explicit dependency-skip batch write (highly discouraged for routine changes)\n  sample    List or create built-in disposable samples\n  template  List, export, describe, or instantiate graph templates\n  shell     Run the stateful NDJSON workflow until EOF\n  ndjson    Run the structured automation interface\n")
@@ -114,6 +116,10 @@ def direct_command(arguments: list[str], out, err) -> int:
         out.write(f"ValidatedWorld {__version__}\n"); return SUCCESS
     store = ProjectStore(); group = arguments[0]
     try:
+        if group == "evidence" and len(arguments) == 3:
+            from .mcp import evidence
+            out.write(_json(evidence(arguments[1], arguments[2])) + "\n")
+            return SUCCESS
         if group == "change":
             if len(arguments) < 2 or arguments[1] in {"help", "--help", "-h"}:
                 out.write("change write <project-html> <operation-batch.json> --skip-dependencies\nReview the operation file before invoking this immediate atomic write. Prints only its before/after edits. Highly discouraged for routine changes. Use rare cleanup only for absent downstream consequences or specific known consequential edits contained in the batch. Uncertain impact needs ordinary review. Structural validity, active graph rules and stale-write protection remain. For preview before a separate save, use NDJSON change.apply with skipDependencies:true, change.preview, then change.write.\n")
@@ -472,4 +478,8 @@ def main(argv: list[str] | None = None) -> int:
         reconfigure = getattr(stream, "reconfigure", None)
         if callable(reconfigure):
             reconfigure(errors="backslashreplace")
-    return direct_command(list(sys.argv[1:] if argv is None else argv), sys.stdout, sys.stderr)
+    arguments = list(sys.argv[1:] if argv is None else argv)
+    if arguments[:1] == ["mcp"]:
+        from .mcp import main as mcp_main
+        return mcp_main(arguments[1:])
+    return direct_command(arguments, sys.stdout, sys.stderr)

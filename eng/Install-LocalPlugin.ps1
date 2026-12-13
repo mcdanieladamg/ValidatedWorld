@@ -2,7 +2,7 @@
 
 [CmdletBinding()]
 param(
-    [string] $Version = '1.0.3',
+    [string] $Version = '1.1.0',
     [string] $CodexExecutable
 )
 
@@ -19,7 +19,9 @@ $marketplaceFile = Join-Path $marketplaceRoot '.agents/plugins/marketplace.json'
 if (-not (Test-Path -LiteralPath $marketplaceRoot)) {
     New-Item -ItemType Directory -Path $pluginRoot -Force | Out-Null
     New-Item -ItemType Directory -Path (Split-Path -Parent $marketplaceFile) -Force | Out-Null
-    Expand-Archive -LiteralPath $archive -DestinationPath $pluginRoot
+    # Some runner versions of Expand-Archive require an overload absent in Windows PowerShell 5.1.
+    Add-Type -AssemblyName System.IO.Compression.FileSystem
+    [IO.Compression.ZipFile]::ExtractToDirectory($archive, $pluginRoot)
 }
 
 $pluginManifest = Join-Path $pluginRoot '.codex-plugin/plugin.json'

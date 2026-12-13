@@ -1,5 +1,18 @@
 # Exact packet review
 
+## MCP
+
+After affected review, call `vw_preview(draft, reviewed=true, packets=true)`
+for the plan. Use `vw_packets` with that draft and action `plan` for continuation
+or refinements, `packet` with packetId for evidence, `result` with the unchanged
+binding and result, or `context` with entityIds for supplements. After context,
+restart with packets=true. Follow nextCursor with the same limit. Give each
+fresh worker the HTML path and all reviewerKey values for its packet to read
+with `vw_evidence`, or all exact pages directly. Apply the evidence, decision
+and synthesis rules below. Once all allow, call `vw_save` with only draft.
+
+## Terminal commands and shared review rules
+
 The controller authors one proposal in its live NDJSON process. Finish affected
 dispositions and required context before planning. Every command below includes
 the exact current `reference`; save new references after mutations.
