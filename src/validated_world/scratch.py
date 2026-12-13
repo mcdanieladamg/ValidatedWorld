@@ -307,7 +307,7 @@ def record_recovery(document, recovery):
         hide(path)
 
 
-def read_responses(path, offset=0):
+def read_responses(path, offset=0, *, first_only=False):
     """Read complete protocol responses while excluding publication windows."""
     path = safe_path(path)
     if not path.name.startswith('.') or not path.name.endswith('.tmp.html'):
@@ -329,7 +329,9 @@ def read_responses(path, offset=0):
                 if not line.endswith(b'\n'): break
                 record = decode_record(line)
                 next_offset = stream.tell()
-                if 'command' in record: responses.append(record)
+                if 'command' in record:
+                    responses.append(record)
+                    if first_only: break
         return {'responses': responses, 'nextOffset': next_offset, 'busy': False}
     finally: lease.close()
 

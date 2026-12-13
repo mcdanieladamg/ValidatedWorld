@@ -1,0 +1,16 @@
+{
+  "$schema": "https://agent-plugins.org/schemas/1.0.0/mcp.schema.json",
+  "mcpServers": {
+    "validated-world": {
+      "type": "stdio",
+      "command": "python",
+      "args": [
+        "-I",
+        "-S",
+        "-B",
+        "${PLUGIN_ROOT}/skills/validated-world/scripts/validated_world.py",
+        "mcp"
+      ]
+    }
+  }
+}

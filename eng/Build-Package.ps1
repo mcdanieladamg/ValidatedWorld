@@ -3,14 +3,18 @@
 [CmdletBinding()]
 param(
     [ValidatePattern('^[0-9]+\.[0-9]+\.[0-9]+(?:-[0-9A-Za-z.-]+)?$')]
-    [string] $Version = '1.0.3',
-    [string] $OutputDirectory
+    [string] $Version = '1.1.0',
+    [string] $OutputDirectory,
+    [switch] $SkillsOnly
 )
 
 Set-StrictMode -Version Latest
 $ErrorActionPreference = 'Stop'
 $root = [IO.Path]::GetFullPath((Join-Path $PSScriptRoot '..'))
-if ([string]::IsNullOrWhiteSpace($OutputDirectory)) { $OutputDirectory = Join-Path $root "artifacts/release/$Version" }
+if ([string]::IsNullOrWhiteSpace($OutputDirectory)) {
+    $channel = if ($SkillsOnly) { 'skills-only' } else { 'release' }
+    $OutputDirectory = Join-Path $root "artifacts/$channel/$Version"
+}
 $output = [IO.Path]::GetFullPath($OutputDirectory)
 if (Test-Path -LiteralPath $output) { throw "Release output already exists: $output" }
 $releaseNotes = Join-Path $root "docs/releases/$Version.md"
@@ -55,6 +59,7 @@ Copy-Engine $skill
 
 $plugin = Join-Path $stage 'validated-world-plugin'
 Copy-Item -LiteralPath (Join-Path $root 'packaging/plugin') -Destination $plugin -Recurse -Force
+if ($SkillsOnly) { Remove-Item -LiteralPath (Join-Path $plugin 'mcp.json') }
 Copy-Item -LiteralPath (Join-Path $root 'LICENSE') -Destination (Join-Path $plugin 'LICENSE') -Force
 # Each skill is an independently installable unit. Copy the complete generated
 # skill, including application source, rather than relying on plugin siblings.

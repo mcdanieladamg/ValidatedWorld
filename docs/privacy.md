@@ -12,14 +12,20 @@ titles, claims, decisions, evidence, relationships, tags and typed attributes.
 These records may contain personal information if you put it in your project.
 Their purpose is documentation, retrieval and review of proposed changes.
 
-The selected HTML document normally holds durable project data. SQLite working
-files support transformation and transactions. Proposals and reviews are held
-in one running process; optional evidence exports, backups, retained databases
-and command output may create additional copies. Managed working databases are
-deleted after successful publication; a committed unpublished database is
-retained for recovery. Explicit database-authority or retention instructions
-also preserve a database. User-created documents and copies have no automatic
-retention deadline: they remain until you delete or replace them.
+The local MCP server communicates over its host's standard input and output.
+It opens no network port. By default it accepts absolute local HTML paths
+accessible to its process. Configure `--root` to restrict it to a project
+directory. Only connect hosts you trust with that access.
+
+The selected HTML document normally holds durable project data. Managed SQLite
+runs in memory. Drafts and approvals belong to the author connection. One
+hidden `.tmp.html` sibling can hold exact review pages for independent local
+readers and a committed snapshot during publication. Review keys check content
+integrity. They are not access controls or encryption. Successful publication
+or graceful discard normally removes the sibling. Interrupted sessions can
+leave data there. Preserve unpublished recovery until publication succeeds.
+Exports, backups, retained databases and command output can create copies.
+User-created documents and copies remain until you delete or replace them.
 
 ## Agent hosts and recipients
 

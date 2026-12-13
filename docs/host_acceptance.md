@@ -4,7 +4,12 @@ The skill requires Python 3.11+, project-file access, persistent processes and
 fresh read-only subagents for reviewed updates. Compatibility is described by
 these capabilities rather than an operating-system or host allowlist.
 The same bundled standard-library engine ships in the
-standalone skill and skills-only plugin.
+standalone skill, local MCP plugin and skills-only build.
+
+For 1.1, test the extracted server separately from native marketplace loading.
+The [fresh-agent trial](developer_testing.md#fresh-agent-usability-gate)
+checks the actual local tool workflow. The historical reports below do not
+establish native MCP support in any client.
 
 | Evidence | Host | Result |
 | --- | --- | --- |

@@ -3,13 +3,14 @@
 [CmdletBinding()]
 param(
     [string] $PackagesDirectory,
-    [string] $PythonExecutable
+    [string] $PythonExecutable,
+    [switch] $SkillsOnly
 )
 
 Set-StrictMode -Version Latest
 $ErrorActionPreference = 'Stop'
 $root = [IO.Path]::GetFullPath((Join-Path $PSScriptRoot '..'))
-if ([string]::IsNullOrWhiteSpace($PackagesDirectory)) { $PackagesDirectory = Join-Path $root 'artifacts/release/1.0.3' }
+if ([string]::IsNullOrWhiteSpace($PackagesDirectory)) { $PackagesDirectory = Join-Path $root 'artifacts/release/1.1.0' }
 $packages = [IO.Path]::GetFullPath($PackagesDirectory)
 $hashes = Join-Path $packages 'SHA256SUMS.txt'
 if (-not (Test-Path -LiteralPath $hashes -PathType Leaf)) { throw "Missing package hashes: $hashes" }
@@ -68,7 +69,9 @@ try {
                 if ($portable.$field -ne $overlay.$field) { throw "Plugin manifests disagree on $field" }
             }
             if ($overlay.skills -ne './skills/') { throw 'Skill discovery path is incorrect' }
-            & $python (Join-Path $PSScriptRoot 'verify_plugin_package.py') $destination
+            $options = @()
+            if ($SkillsOnly) { $options += '--skills-only' }
+            & $python (Join-Path $PSScriptRoot 'verify_plugin_package.py') $destination @options
             if ($LASTEXITCODE -ne 0) { throw 'Plugin listing/branding verification failed.' }
         }
         if (Get-ChildItem -LiteralPath $destination -Directory -Filter '__pycache__' -Recurse -Force) { throw "Python cache directory leaked into $($archive.Name)" }
@@ -110,6 +113,9 @@ try {
         $isolatedLauncher = Join-Path $isolatedSkill 'scripts/validated_world.py'
         if (-not (Test-Path -LiteralPath (Join-Path $isolatedSkill 'LICENSE') -PathType Leaf)) { throw 'Isolated skill license is missing.' }
         $isolatedVersion = & $python -I -S $isolatedLauncher --version
+        if ($LASTEXITCODE -ne 0) { throw 'Isolated launcher failed.' }
+        & $python -I -S (Join-Path $PSScriptRoot 'mcp_client.py') $isolatedLauncher --smoke
+        if ($LASTEXITCODE -ne 0) { throw "MCP smoke failed: $($archive.Name)" }
         if ($LASTEXITCODE -ne 0 -or $isolatedVersion -ne $launcherVersion) { throw "Folder-only skill installation failed: $($archive.Name)" }
         $newProject = Join-Path $isolatedParent 'docs-vw.html'
         $null = & $python -I -S $isolatedLauncher project init $newProject garden 'Garden plan' purpose 'Plan a garden with limited water.'

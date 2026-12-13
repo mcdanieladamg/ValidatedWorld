@@ -1,5 +1,7 @@
 # ValidatedWorld
 
+<!-- mcp-name: io.github.mcdanieladamg/validated-world -->
+
 [![CI](https://github.com/mcdanieladamg/ValidatedWorld/actions/workflows/ci.yml/badge.svg)](https://github.com/mcdanieladamg/ValidatedWorld/actions/workflows/ci.yml)
 
 ValidatedWorld helps AI agents maintain a graph of project knowledge and reason
@@ -23,8 +25,14 @@ saves the update in that HTML file.
 Dependency links make review possible; missing links can hide consequences.
 Review helps maintain consistency but does not prove that claims are true.
 
-See [installation and packages](docs/release_distribution.md) for downloads and
-setup.
+Version 1.1 adds a local **MCP server**. A desktop host starts Python 3.11+
+over stdio and keeps drafts in that connection. There is no network listener,
+extra runtime dependency or project conversion. The host still supplies fresh
+reviewers. The skill also works through the original terminal commands.
+
+See [installation and packages](docs/release_distribution.md) for local MCP,
+Claude Code, GitHub Copilot and standalone setup. The existing OpenAI listing
+uses the skills-only channel.
 
 After installation, start a new agent chat in your project and ask:
 "Create a ValidatedWorld design document for this project." Then try:

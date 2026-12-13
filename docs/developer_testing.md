@@ -22,9 +22,9 @@ $env:PYTHONPATH = (Join-Path (Get-Location) 'src')
 & $vwPython -m coverage report --skip-covered
 .\eng\Test-DeveloperTools.ps1
 .\eng\Test-Blueprint.ps1 -PythonExecutable $vwPython
-.\eng\Build-Package.ps1 -Version 1.0.3
-.\eng\Test-Package.ps1 -PackagesDirectory artifacts/release/1.0.3 -PythonExecutable $vwPython
-.\eng\Test-PackageTempAlias.ps1 -PackagesDirectory artifacts/release/1.0.3 -PythonExecutable $vwPython
+.\eng\Build-Package.ps1 -Version 1.1.0
+.\eng\Test-Package.ps1 -PackagesDirectory artifacts/release/1.1.0 -PythonExecutable $vwPython
+.\eng\Test-PackageTempAlias.ps1 -PackagesDirectory artifacts/release/1.1.0 -PythonExecutable $vwPython
 ```
 
 The build deliberately refuses an existing output directory. Inspect an old
@@ -136,6 +136,54 @@ and `VW_CI_SKIP_MACOS` control optional repository exclusions: absent/empty/fals
 runs a platform, true skips it, and other values fail configuration. Report
 excluded platforms separately from passed checks; local Windows results do not
 establish cross-platform acceptance.
+
+## Fresh-agent usability gate
+
+Run this before recommending commit, push or merge. Reuse the result for
+the same candidate. Unit tests, a synthetic allow, and the implementer's own
+opinion cannot pass this gate. A passing trial need not endorse the product's
+value for a tiny project.
+
+1. Extract the exact candidate ZIP in a unique OS temporary folder. Start a
+   fresh agent with no parent history, implementation notes, prior feedback,
+   solution transcript or suggested verdict. Give it the candidate skill,
+   an empty writable project folder, host access and the task below. The agent
+   can only change that disposable project. It must be able to launch its
+   own independent no-history read-only reviewers.
+2. Prefer native MCP. When tools cannot be attached mid-session, run
+   `python -I -S eng/mcp_client.py <extracted-skill>/scripts/validated_world.py --trial <empty-folder>`
+   in a persistent terminal. Send `help vw_create`, then one tool name,
+   space and JSON argument object per line. Use `exit` to close. This client
+   handles stdio framing and discovery, with no scripted answers. Record
+   this limitation separately from native client installation. For changes
+   specific to the terminal fallback, also trial that path.
+
+   > Invent a small project of your choice. Use ValidatedWorld to create it
+   > and save two related facts with a dependency. Later change a constraint,
+   > find what else it affects, save the consistent revision and check the
+   > result. Use the skill as supplied, including independent reviewers.
+   > Afterwards, describe what took your attention, mistakes or workarounds,
+   > how easy or hard it was and what would improve it. Separately, would
+   > you find this useful? Why?
+
+3. Inspect the saved facts, direction of the link, actual independent review
+   and cleanup. Ask for concrete examples if feedback is vague. Report the
+   version, host path, outcome, candid verdict, friction and disposition of
+   each finding. Keep private transcripts and trial data out of the repository.
+4. Require generally positive usability and task completion without coaching
+   or bypasses. Stop for missing evidence, neutral or negative usability,
+   repeated protocol corrections, avoidable handoff work dominating the task,
+   or missed consequences. Separate inherent review cost and host limitations
+   from product friction. Address findings, add regressions and test changed
+   behavior with another fresh agent under the repository retry limits.
+   If blocked, report the open gate. Never substitute a favorable reroll.
+
+The offline suite checks compact scoped edits, paging directions, exact
+evidence retrieval across connections, invalidation, packet synthesis,
+failed publication recovery and rejection of unapproved writes. Package
+tests launch the actual server over stdio with isolated Python. For the
+optional existing-listing build, use `-SkillsOnly` on both build and package
+test, with `-PackagesDirectory artifacts/skills-only/1.1.0` on the test.
 
 ## Disposable public workflow
 

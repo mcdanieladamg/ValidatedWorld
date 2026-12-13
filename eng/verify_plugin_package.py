@@ -1,4 +1,4 @@
-"""Check this project's extracted skills-only plugin before human submission.
+"""Check this project's extracted plugin before human submission.
 
 This is local release validation, not the public catalog's eligibility verdict.
 Only standard-library Python is needed.
@@ -55,7 +55,7 @@ def _svg(root: Path, value: object) -> None:
                 raise ValueError("Branding SVG must not reference active or external resources")
 
 
-def verify(root: Path) -> None:
+def verify(root: Path, *, skills_only=False) -> None:
     portable = json.loads((root / "plugin.json").read_text(encoding="utf-8"))
     overlay = json.loads((root / ".codex-plugin/plugin.json").read_text(encoding="utf-8"))
     name = portable.get("name")
@@ -94,8 +94,20 @@ def verify(root: Path) -> None:
             raise ValueError(f"{field} must use #RRGGBB")
     for field in ("logo", "logoDark", "composerIcon", "composerIconDark"):
         _svg(root, interface[field])
-    if "screenshots" in interface or any((root / name).exists() for name in ("mcp.json", ".mcp.json", "hooks", "apps")):
-        raise ValueError("Unexpected component in this skills-only release")
+    if "screenshots" in interface or any((root / name).exists() for name in (".mcp.json", "hooks", "apps")):
+        raise ValueError("Unexpected plugin component")
+    config = root / "mcp.json"
+    if skills_only:
+        if config.exists():
+            raise ValueError("Unexpected MCP declaration in skills-only release")
+    else:
+        launcher = "./skills/validated-world/scripts/validated_world.py"
+        _file(root, launcher)
+        expected = {"$schema": "https://agent-plugins.org/schemas/1.0.0/mcp.schema.json",
+                    "mcpServers": {"validated-world": {"type": "stdio", "command": "python",
+                                   "args": ["-I", "-S", "-B", "${PLUGIN_ROOT}" + launcher[1:], "mcp"]}}}
+        if json.loads(config.read_text(encoding="utf-8")) != expected:
+            raise ValueError("Unexpected MCP launcher or configuration")
     for directory in (root, root / "skills/validated-world"):
         for guide in ("privacy", "terms", "support"):
             policy = directory / "docs" / f"{guide}.md"
@@ -104,5 +116,5 @@ def verify(root: Path) -> None:
 
 
 if __name__ == "__main__":
-    verify(Path(sys.argv[1]))
+    verify(Path(sys.argv[1]), skills_only="--skills-only" in sys.argv[2:])
     print("Plugin listing metadata, branding, onboarding and bundled policies passed.")
