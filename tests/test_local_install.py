@@ -12,6 +12,12 @@ import zipfile
 @unittest.skipUnless(os.name == "nt", "Windows local installer")
 class LocalInstallTests(unittest.TestCase):
     def test_canonical_install_retires_only_verified_owned_marketplaces(self):
+        self.check_install()
+
+    def test_install_with_incompatible_archive_module(self):
+        self.check_install(broken_archive_module=True)
+
+    def check_install(self, *, broken_archive_module=False):
         with tempfile.TemporaryDirectory(prefix="vw-installer-") as temporary:
             trial = Path(temporary).resolve()
             checkout = trial / "checkout"
@@ -50,12 +56,25 @@ class LocalInstallTests(unittest.TestCase):
             )
             executable = trial / "codex.cmd"
             executable.write_text('@"' + sys.executable + '" "%~dp0fake_codex.py" %*\n', encoding="utf-8")
+            entry = installer
+            if broken_archive_module:
+                # Model a runner whose Expand-Archive calls an unavailable .NET overload.
+                entry = trial / "invoke.ps1"
+                entry.write_text(
+                    "param($Version, $CodexExecutable)\n"
+                    "function Expand-Archive { throw 'Incompatible ExtractToDirectory overload' }\n"
+                    "& (Join-Path $PSScriptRoot 'checkout/eng/Install-LocalPlugin.ps1') "
+                    "-Version $Version -CodexExecutable $CodexExecutable\n",
+                    encoding="utf-8",
+                )
             result = subprocess.run(
-                ["powershell.exe", "-NoProfile", "-NonInteractive", "-File", str(installer), "-Version", "1.0.2", "-CodexExecutable", str(executable)],
+                ["powershell.exe", "-NoProfile", "-NonInteractive", "-File", str(entry), "-Version", "1.0.2", "-CodexExecutable", str(executable)],
                 capture_output=True, text=True,
             )
             self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
             marketplace = checkout / "artifacts/local-plugin/1.0.2/.agents/plugins/marketplace.json"
+            skill = checkout / "artifacts/local-plugin/1.0.2/plugins/validated-world/skills/validated-world/SKILL.md"
+            self.assertEqual(skill.read_bytes(), b"# ValidatedWorld\n")
             metadata = json.loads(marketplace.read_text(encoding="utf-8-sig"))
             self.assertEqual(metadata["name"], "validated-world-local-1-0-2")
             self.assertEqual(metadata["interface"]["displayName"], "ValidatedWorld Local")

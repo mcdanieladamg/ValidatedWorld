@@ -46,9 +46,11 @@ try {
     # native argument handling can remove the quotes inside an f-string.
     $version = & $python -c 'import sys; print(sys.version_info.major, sys.version_info.minor, sep=chr(46))'
     if ($LASTEXITCODE -ne 0 -or [version]$version -lt [version]'3.11') { throw "Python 3.11 or newer is required; found $version" }
+    # Exercise the same two-argument extraction API as the local installer.
+    Add-Type -AssemblyName System.IO.Compression.FileSystem
     foreach ($archive in Get-ChildItem -LiteralPath $packages -Filter '*.zip' -File) {
         $destination = Join-Path $temporary $archive.BaseName
-        Expand-Archive -LiteralPath $archive.FullName -DestinationPath $destination
+        [IO.Compression.ZipFile]::ExtractToDirectory($archive.FullName, $destination)
         # Canonicalize this owned allocation: macOS temp paths traverse /var.
         $destination = & $python -c 'import pathlib, sys; print(pathlib.Path(sys.argv[1]).resolve())' $destination
         if ($LASTEXITCODE -ne 0 -or [string]::IsNullOrWhiteSpace($destination)) { throw 'Cannot resolve extracted package path.' }
